@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handwriting Detection Visualization</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .viz-container {
+            max-width: 1400px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        
+        .upload-section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .viz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .viz-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .viz-card h3 {
+            margin-top: 0;
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        
+        .viz-card img {
+            width: 100%;
+            border-radius: 5px;
+            margin-top: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4CAF50;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .preprocessing-steps {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .step-item {
+            text-align: center;
+        }
+        
+        .step-item img {
+            width: 100%;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .step-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .word-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .word-table th,
+        .word-table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .word-table th {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .confidence-high {
+            color: green;
+            font-weight: bold;
+        }
+        
+        .confidence-medium {
+            color: orange;
+            font-weight: bold;
+        }
+        
+        .confidence-low {
+            color: red;
+            font-weight: bold;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4CAF50;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="viz-container">
+        <h1 style="text-align: center; color: #333;">Handwriting Detection Visualization</h1>
+        <p style="text-align: center; color: #666;">See how the AI detects and understands handwritten prescriptions</p>
+        
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <h2>Upload Prescription Image</h2>
+            <input type="file" id="imageInput" accept="image/*" style="margin: 20px 0;">
+            <br>
+            <button class="btn btn-primary" onclick="analyzeImage()">Analyze Handwriting</button>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Analyzing handwriting...</p>
+            </div>
+        </div>
+        
+        <!-- Results Grid -->
+        <div class="viz-grid" id="resultsGrid" style="display: none;">
+            
+            <!-- Detection Visualization -->
+            <div class="viz-card" style="grid-column: 1 / -1;">
+                <h3>🎯 Detection Results</h3>
+                <img id="detectionViz" alt="Detection visualization">
+                
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-value" id="totalWords">0</div>
+                        <div class="stat-label">Total Words</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="avgConfidence">0%</div>
+                        <div class="stat-label">Avg Confidence</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="highConf">0</div>
+                        <div class="stat-label">High Confidence</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="lowConf">0</div>
+                        <div class="stat-label">Low Confidence</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f9f9f9; border-radius: 5px;">
+                    <strong>Extracted Text:</strong>
+                    <p id="extractedText" style="margin-top: 10px; line-height: 1.6;"></p>
+                </div>
+            </div>
+            
+            <!-- Preprocessing Steps -->
+            <div class="viz-card" style="grid-column: 1 / -1;">
+                <h3>🔧 Preprocessing Steps</h3>
+                <p style="color: #666; font-size: 14px;">How the image is prepared for OCR</p>
+                <div class="preprocessing-steps" id="preprocessingSteps"></div>
+            </div>
+            
+            <!-- Confidence Chart -->
+            <div class="viz-card">
+                <h3>📊 Confidence Scores</h3>
+                <img id="confidenceChart" alt="Confidence chart">
+            </div>
+            
+            <!-- Character Segmentation -->
+            <div class="viz-card">
+                <h3>🔤 Character Detection</h3>
+                <img id="characterViz" alt="Character segmentation">
+            </div>
+            
+            <!-- Word Details Table -->
+            <div class="viz-card" style="grid-column: 1 / -1;">
+                <h3>📝 Detected Words Details</h3>
+                <table class="word-table" id="wordTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Word</th>
+                            <th>Confidence</th>
+                            <th>Bounding Box</th>
+                        </tr>
+                    </thead>
+                    <tbody id="wordTableBody"></tbody>
+                </table>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+        const API_URL = 'http://localhost:8000';
+        const token = localStorage.getItem('token');
+        
+        if (!token) {
+            alert('Please login first');
+            window.location.href = 'index.html';
+        }
+        
+        async function analyzeImage() {
+            const fileInput = document.getElementById('imageInput');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select an image first');
+                return;
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('resultsGrid').style.display = 'none';
+            
+            try {
+                // 1. Get detection visualization
+                await getDetectionVisualization(file);
+                
+                // 2. Get preprocessing steps
+                await getPreprocessingSteps(file);
+                
+                // 3. Get confidence chart
+                await getConfidenceChart(file);
+                
+                // 4. Get character segmentation
+                await getCharacterSegmentation(file);
+                
+                // Show results
+                document.getElementById('resultsGrid').style.display = 'grid';
+                
+            } catch (error) {
+                alert('Analysis failed: ' + error.message);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+        
+        async function getDetectionVisualization(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const response = await fetch(`${API_URL}/api/v1/visualization/detect`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                // Display visualization
+                document.getElementById('detectionViz').src = result.data.visualizations.detection;
+                
+                // Update statistics
+                const stats = result.data.statistics;
+                document.getElementById('totalWords').textContent = stats.total_words;
+                document.getElementById('avgConfidence').textContent = 
+                    (stats.average_confidence * 100).toFixed(1) + '%';
+                document.getElementById('highConf').textContent = stats.high_confidence_words;
+                document.getElementById('lowConf').textContent = stats.low_confidence_words;
+                
+                // Display extracted text
+                document.getElementById('extractedText').textContent = result.data.extracted_text;
+                
+                // Populate word table
+                const tbody = document.getElementById('wordTableBody');
+                tbody.innerHTML = '';
+                
+                result.data.word_details.forEach(word => {
+                    const row = tbody.insertRow();
+                    row.insertCell(0).textContent = word.position;
+                    row.insertCell(1).textContent = word.word;
+                    
+                    const confCell = row.insertCell(2);
+                    const conf = word.confidence;
+                    confCell.textContent = conf ? (conf * 100).toFixed(1) + '%' : 'N/A';
+                    
+                    if (conf > 0.8) {
+                        confCell.className = 'confidence-high';
+                    } else if (conf > 0.5) {
+                        confCell.className = 'confidence-medium';
+                    } else {
+                        confCell.className = 'confidence-low';
+                    }
+                    
+                    row.insertCell(3).textContent = word.bbox ? 
+                        `[${word.bbox.join(', ')}]` : 'N/A';
+                });
+            }
+        }
+        
+        async function getPreprocessingSteps(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const response = await fetch(`${API_URL}/api/v1/visualization/preprocessing`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                const container = document.getElementById('preprocessingSteps');
+                container.innerHTML = '';
+                
+                Object.entries(result.data.steps).forEach(([key, imageData]) => {
+                    const stepDiv = document.createElement('div');
+                    stepDiv.className = 'step-item';
+                    
+                    const img = document.createElement('img');
+                    img.src = imageData;
+                    img.alt = key;
+                    
+                    const label = document.createElement('div');
+                    label.className = 'step-label';
+                    label.textContent = result.data.step_descriptions[key];
+                    
+                    stepDiv.appendChild(img);
+                    stepDiv.appendChild(label);
+                    container.appendChild(stepDiv);
+                });
+            }
+        }
+        
+        async function getConfidenceChart(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const response = await fetch(`${API_URL}/api/v1/visualization/confidence-chart`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('confidenceChart').src = result.data.chart;
+            }
+        }
+        
+        async function getCharacterSegmentation(file) {
+            const formData = new FormData();
+            formData.append('image', file);
+            
+            const response = await fetch(`${API_URL}/api/v1/visualization/characters`, {
+                method: 'POST',
+                headers: { 'Authorization': `Bearer ${token}` },
+                body: formData
+            });
+            
+            const result = await response.json();
+            
+            if (result.success) {
+                document.getElementById('characterViz').src = result.data.visualization;
+            }
+        }
+    </script>
+</body>
+</html>

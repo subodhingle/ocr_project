@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Prescription Digitizer</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="dashboard">
+            <div class="header">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p class="subtitle">Welcome back, <span id="username"></span>!</p>
+                </div>
+                <div class="user-info">
+                    <a href="layoutlm_demo.html" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 10px 20px; border-radius: 5px; text-decoration: none; margin-right: 15px; font-weight: 500; display: inline-block;">
+                        🤖 LayoutLM Demo
+                    </a>
+                    <div class="avatar" id="avatar"></div>
+                    <button class="btn btn-secondary" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3>Total Prescriptions</h3>
+                    <div class="number" id="totalPrescriptions">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Pending Review</h3>
+                    <div class="number" id="pendingReview">0</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Synced Today</h3>
+                    <div class="number" id="syncedToday">0</div>
+                </div>
+            </div>
+
+            <div class="upload-section" onclick="document.getElementById('fileInput').click()">
+                <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <h3>Upload Prescription Image</h3>
+                <p>Click to select or drag and drop</p>
+                <input type="file" id="fileInput" accept="image/*,.pdf" style="display: none;" onchange="uploadPrescription(event)">
+            </div>
+
+            <div style="text-align: center; margin: 20px 0;">
+                <button class="btn btn-primary" onclick="createDefaultPatient()" style="width: auto; padding: 12px 30px;">
+                    Create Test Patient First
+                </button>
+                <p style="color: #666; font-size: 14px; margin-top: 10px;">
+                    Click this button before uploading your first prescription
+                </p>
+            </div>
+
+            <div class="prescriptions-list">
+                <h2>Recent Prescriptions</h2>
+                <div id="prescriptionsList">
+                    <p style="text-align: center; color: #999; padding: 40px;">
+                        No prescriptions yet. Upload your first prescription above!
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="dashboard.js"></script>
+</body>
+</html>

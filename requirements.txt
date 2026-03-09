@@ -1,0 +1,31 @@
+fastapi==0.104.0
+uvicorn[standard]==0.24.0
+sqlalchemy==2.0.23
+pydantic[email]==2.5.0
+pydantic-settings==2.1.0
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+httpx==0.25.1
+python-multipart==0.0.6
+psycopg[binary]==3.2.3
+alembic==1.12.1
+pytest==7.4.3
+pytest-asyncio==0.21.1
+hypothesis==6.92.1
+pytest-cov==4.1.0
+email-validator==2.1.0
+
+# Machine Learning dependencies for custom OCR
+tensorflow==2.15.0
+opencv-python==4.8.1.78
+numpy==1.24.3
+pillow==10.1.0
+
+# LayoutLM and transformers for document understanding
+torch==2.1.0
+transformers==4.35.0
+datasets==2.14.6
+
+# OCR and visualization
+pytesseract==0.3.10
+matplotlib==3.8.0
